@@ -3,16 +3,14 @@ const { localModel, studioId } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
 // “clicks” is from earlier versions. Settings no longer offers it.
 const reviewModes = ["matters", "all", "never"];
-// Earlier versions also had “clicks”, or saved no answer at all. Both ask only
-// when it matters, like a new setup.
+// New, unrecognized and obsolete approval settings require full review.
 const reviewLevel = (config) =>
-  reviewModes.includes(config.reviewMode) ? config.reviewMode : "matters";
-// 0.8.0 saved “all” for everyone, so it doesn't show what somebody wants. Move
-// it once. `asksLess` is false until the bar has said so, and true after that or
-// after any choice in Settings, which then stays.
-const askLess = (config) =>
-  config.reviewMode === "all" && config.asksLess === undefined
-    ? { ...config, reviewMode: "matters", asksLess: false }
+  reviewModes.includes(config.reviewMode) ? config.reviewMode : "all";
+// Undo a previous automatic downgrade that has not yet been acknowledged.
+// An explicit choice in Settings sets asksLess to true.
+const restoreReview = (config) =>
+  config.reviewMode === "matters" && config.asksLess === false
+    ? { ...config, reviewMode: "all", asksLess: true }
     : config;
 // Speech came to the Linux download later. For people who set up Opensky before
 // that, the microphone turns on when they press it, and their own speech server
@@ -224,7 +222,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
         : config.autoListen,
   };
   if (connectionChanged && next.reviewMode === "never")
-    next.reviewMode = "matters";
+    next.reviewMode = "all";
   if (id === "custom") {
     next.customBaseUrl = customRoot;
     if (config.customBaseUrl !== next.customBaseUrl) {
@@ -354,7 +352,7 @@ module.exports = {
   slots,
   reviewModes,
   reviewLevel,
-  askLess,
+  restoreReview,
   listensOnOpen,
   setUpBefore,
 };

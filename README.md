@@ -1,3 +1,6 @@
+> **Security fork · source only**
+> This fork changes dependency versions and desktop approvals. The original downloads and screenshots below refer to the upstream project. **No upstream installer contains these fork changes.** The modified app has not been built or run as part of this review. See [approval settings](SECURITY.md#when-opensky-asks-first).
+
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>
@@ -91,7 +94,7 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
 
 **Try “point to the Search button.”** Opensky checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. For supported buttons, it can perform a requested click without moving your mouse. [How targeting works](docs/commands.md#how-opensky-checks-a-target)
 
-**When does it ask first?** Before it sends, buys, deletes, moves or records something, Opensky shows exactly what it’s about to do. Press **Allow** or say it with the number in the question. Prefer to approve every click and keystroke? Choose that under **Settings → Ask before**. [What it asks about](SECURITY.md#when-opensky-asks-first)
+**When does it ask first?** This fork starts with **Every click and keystroke**. Review the preview and press **Allow**, or say it with the displayed number. You can change this under **Settings → Ask before**. [What it asks about](SECURITY.md#when-opensky-asks-first)
 
 **Prefer to choose by number?** On Mac, Windows or X11, type `show numbers` to label the controls in the active window. If the one you want has a 2 beside it, type `click 2` and check the preview before approving. [Choose a control by number](docs/commands.md#choose-a-control-by-number)
 

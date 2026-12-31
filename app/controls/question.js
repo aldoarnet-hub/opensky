@@ -59,7 +59,7 @@ const verbs = {
   right_click: "Right-click “{name}”?",
 };
 function question(
-  { step, item, kind, app, words = "", strict, browser },
+  { step, item, kind, app, words = "", browser },
   tr,
   { number, keys = "", platform = process.platform } = {},
 ) {
@@ -173,7 +173,6 @@ function question(
       .map((n) => say(n) + (/\p{Script=Han}/u.test(say(n)) ? "。" : ". "))
       .join("")
       .trim(),
-    strict: !!strict,
   };
   const how = spoken
     ? tr("Say “{yes}” or “{no}”", { yes: say(number), no })

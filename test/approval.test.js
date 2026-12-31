@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { cost, named, needsNumber } = require("../app/controls/cost");
+const { cost, named } = require("../app/controls/cost");
 const {
   question,
   visible,
@@ -200,12 +200,11 @@ test("saving, looking at orders and refusing cookies don’t ask", () => {
 test("the name of a file or a message in a list is not a command", () => {
   for (const name of ["Send invoice.pdf", "Delete me later", "付款"]) {
     const entry = { name, role: "listitem" };
-    // The same as for an entry that the app doesn't name.
-    for (const effect of ["none", "send", "delete", undefined]) {
-      const kind = cost(click(effect), { item: entry });
-      assert.equal(kind, cost(click(effect), {}));
-      assert.equal(needsNumber(click(effect), kind), effect === "delete");
-    }
+    for (const effect of ["send", "delete", undefined])
+      assert.equal(
+        cost(click(effect), { item: entry }),
+        cost(click(effect), {}),
+      );
     assert.equal(cost(click("none"), { item: entry }), null);
   }
 });
@@ -273,10 +272,8 @@ test("ordinary clicks and typing don’t ask", () => {
     "Close",
   ])
     assert.equal(cost(click(), { item: item(name) }), null, name);
-  assert.equal(cost(click("none"), {}), null);
   for (const step of [
     { action: "type", text: "Buy in bulk" },
-    { action: "right_click", x: 5, y: 5 },
     { action: "copy_region" },
     press("primary+c"),
     press("primary+shift+t"),
@@ -288,6 +285,11 @@ test("ordinary clicks and typing don’t ask", () => {
 });
 
 test("a model can add a question but never remove one", () => {
+  for (const action of ["click", "double_click", "right_click"]) {
+    const step = { ...click("none"), action };
+    for (const target of [undefined, item(""), item("  ")])
+      assert.equal(cost(step, { item: target }), "unknown", action);
+  }
   assert.equal(cost(click("pay"), { item: item("Continue") }), "pay");
   assert.equal(cost(click("none"), { item: item("Delete") }), "delete");
   // The more expensive of two readings wins.
@@ -447,7 +449,6 @@ test("Return runs commands in every JetBrains editor on Windows", () => {
       ]) {
         const kind = cost(step, { app, platform });
         assert.equal(kind, "run", [id, step.text, effect].join(" "));
-        assert.equal(needsNumber(step, kind), true);
       }
   }
   // Another program with such a word in its name isn't an editor.
@@ -507,7 +508,6 @@ test("Return runs commands in other terminals and in editors that have one", () 
       ]) {
         const kind = cost(step, { app: { id, name: id }, platform });
         assert.equal(kind, "run", id + " " + step.text);
-        assert.equal(needsNumber(step, kind), true);
       }
   // Words that only look alike.
   for (const id of [
@@ -534,21 +534,21 @@ test("keys that delete files ask on each system", () => {
     assert.equal(cost(press("delete"), { app, platform }), kind, platform);
 });
 
-test("paying, deleting, commands and unfamiliar keys need the number of the question", () => {
-  for (const kind of ["pay", "delete", "run"])
-    for (const step of [click(kind), press("enter", kind)])
-      assert(needsNumber(step, kind), kind);
-  assert(needsNumber(press("primary+shift+k"), "unknown"));
-  for (const kind of ["send", "move", "agree", null])
-    assert(!needsNumber(click(), kind), kind);
-  assert(!needsNumber({ action: "record" }, "record"));
+test("every numbered approval requires the current number", () => {
+  for (const kind of ["pay", "delete", "run", "send", "move", "agree", null])
+    for (const step of [click(kind), press("enter", kind)]) {
+      const { spoken } = question({ step, kind }, tr, { number: 47 });
+      assert.equal(spokenAnswer("Allow", spoken), null);
+      assert.equal(spokenAnswer("Allow 48", spoken), null);
+      assert.equal(spokenAnswer("Allow 47", spoken), true);
+      assert.equal(spokenAnswer("Cancel", spoken), false);
+    }
 });
 
 test("“Accept All” that Opensky can’t read can be allowed by voice", () => {
   const ask = (step, options) => {
     const kind = cost(step, {});
-    const strict = needsNumber(step, kind);
-    return question({ step, kind, strict }, tr, {
+    return question({ step, kind }, tr, {
       keys: "⌘ ⇧ Return",
       ...options,
     });
@@ -557,13 +557,13 @@ test("“Accept All” that Opensky can’t read can be allowed by voice", () =>
   const accept = ask(click("agree"), { number: 47 });
   assert.equal(accept.title, "Click here?");
   assert.match(accept.details, /Check the picture first/);
-  assert.equal(accept.spoken.strict, false);
+  assert.equal(spokenAnswer("Allow", accept.spoken), null);
   assert.equal(accept.how, "Say “Allow 47” or “Cancel”");
   assert.equal(ask(click("agree")).how, "⌘ ⇧ Return allows. Esc cancels.");
   // What the AI says about money and files still counts without a name.
   for (const effect of ["pay", "delete", "run"]) {
     const { spoken, how } = ask(click(effect), { number: 47 });
-    assert(spoken.strict, effect);
+    assert.equal(spokenAnswer("Allow", spoken), null, effect);
     assert.match(how, /^Say “Allow 47” or “/);
   }
 });
@@ -579,14 +579,14 @@ test("the question names the action and shows the exact words", () => {
   assert.equal(send.no, "Don’t send");
   assert.equal(send.how, "Say “Allow 47” or “Don’t send”");
   const pay = question(
-    { step: click(), item: item("Pay $95"), kind: "pay", strict: true },
+    { step: click(), item: item("Pay $95"), kind: "pay" },
     tr,
     { number: 47, keys: "⌘ ⇧ Return" },
   );
-  assert(pay.spoken.strict);
+  assert.equal(spokenAnswer("Allow", pay.spoken), null);
   assert.equal(pay.how, "Say “Allow 47” or “Don’t pay”");
   assert.match(
-    question({ step: click(), kind: "unknown", strict: true }, tr).details,
+    question({ step: click(), kind: "unknown" }, tr).details,
     /can’t read what this button does/,
   );
   assert.equal(
@@ -672,7 +672,7 @@ test("only a whole “Allow” allows, and no is easy", () => {
 });
 
 test("paying needs the number of this question, and nothing around it", () => {
-  const words = { yes: "Allow", no: "Don’t pay", number: 47, strict: true };
+  const words = { yes: "Allow", no: "Don’t pay", number: 47 };
   for (const text of ["Allow 47", "allow 47.", "Allow, 47!", "ALLOW 47"])
     assert.equal(spokenAnswer(text, words), true, text);
   for (const text of [
@@ -699,9 +699,9 @@ test("paying needs the number of this question, and nothing around it", () => {
     ["允許", "不付款", "允許 ４７"],
   ])
     assert.equal(spokenAnswer(text, { ...words, yes, no }), true, text);
-  // “Allow” is enough for less serious questions, but not with another number.
+  // A legacy flag cannot turn off a numbered challenge.
   const less = { ...words, strict: false };
-  assert.equal(spokenAnswer("Allow", less), true);
+  assert.equal(spokenAnswer("Allow", less), null);
   assert.equal(spokenAnswer("Allow 47", less), true);
   assert.equal(spokenAnswer("Allow 74", less), null);
 });
@@ -724,10 +724,10 @@ test("each question gets a new number that is easy to tell from others", () => {
 });
 
 test("the hint is only for the number, and three wrong ones mean no", async () => {
-  const listen = (texts, strict = true) => {
+  const listen = (texts) => {
     const answers = [],
       hints = [];
-    const { spoken } = question({ step: click(), kind: "pay", strict }, tr, {
+    const { spoken } = question({ step: click(), kind: "pay" }, tr, {
       number: 47,
     });
     const heard = new Answer({
@@ -754,14 +754,13 @@ test("the hint is only for the number, and three wrong ones mean no", async () =
   await right.say();
   assert.deepEqual(right.answers, [true]);
   assert.deepEqual(right.hints, ["Allow 21. Allow 35."]);
-  // After the hint, “alarm” can become “Allow”, so it's read again without it.
-  for (const [plain, strict, expected] of [
-    ["Alarm.", false, []],
-    ["Allow.", false, [true]],
-    ["Allow.", true, []],
-    ["No.", true, [false]],
+  // Neither reading can approve a numbered action on a bare word.
+  for (const [plain, expected] of [
+    ["Alarm.", []],
+    ["Allow.", []],
+    ["No.", [false]],
   ]) {
-    const { say, answers, hints } = listen([["Allow.", plain]], strict);
+    const { say, answers, hints } = listen([["Allow.", plain]]);
     await say();
     assert.deepEqual(answers, expected, plain);
     assert.deepEqual(hints, ["Allow 21. Allow 35.", undefined]);
@@ -825,7 +824,7 @@ test("a question can be answered next to a loud fan", async () => {
   const heard = new Answer({
     rate: 16000,
     room: before.room,
-    words: { yes: "Allow", no: "Don’t pay", number: 47, strict: true },
+    words: { yes: "Allow", no: "Don’t pay", number: 47 },
     answer: (said) => answers.push(said),
     transcribe: async () => "Allow 47",
   });
@@ -961,7 +960,8 @@ test("modifier order and repetition cannot skip review or change the key shown",
     assert.equal(asked.length, 1, text);
     assert.equal(asked[0].kind, kind, text);
     assert.equal(asked[0].step.text, chord);
-    assert.equal(asked[0].strict, kind === "run" || kind === "unknown");
+    const { spoken } = question(asked[0], tr, { number: 47 });
+    assert.equal(spokenAnswer("Allow", spoken), null);
   }
   for (const platform of ["win32", "linux"]) {
     assert.equal(
@@ -1003,7 +1003,8 @@ test("the guard asks only for what could cost something", async () => {
     /cancelled/,
   );
   assert.equal(asked[0].kind, "delete");
-  assert(asked[0].strict);
+  const { spoken } = question(asked[0], tr, { number: 47 });
+  assert.equal(spokenAnswer("Allow", spoken), null);
 });
 
 test("a numbered choice and a saved workflow still ask every time", async () => {
@@ -1149,7 +1150,7 @@ test("a window opened after the last look never gets the old words or the key", 
   }
 });
 
-test("a numbered or saved step that pays, deletes or runs needs more than “Allow”", async () => {
+test("a numbered or saved step needs more than “Allow”", async () => {
   const numbered = (name) => ({
     number: 2,
     name,
@@ -1161,24 +1162,17 @@ test("a numbered or saved step that pays, deletes or runs needs more than “All
   });
   const heard = (proposal) =>
     spokenAnswer("Allow", question(proposal, tr, { number: 47 }).spoken);
-  for (const [name, allowed] of [
-    ["Search", true],
-    ["Pay now", false],
-    ["Delete", false],
-  ]) {
+  for (const name of ["Search", "Pay now", "Delete"]) {
     const { guard, asked } = setup({ name });
     guard.observation = { frame: "frame", map: [numbered(name)] };
     await guard.before({ ...middle }, async () => {});
-    assert.equal(heard(asked[0]), allowed || null, name);
+    assert.equal(heard(asked[0]), null, name);
   }
-  for (const [app, allowed] of [
-    [chat, true],
-    [terminal, false],
-  ]) {
+  for (const app of [chat, terminal]) {
     const { guard, asked } = setup({ front: () => app, mode: "never" });
     await guard.observe("frame");
     await guard.before(press("enter"), async () => {}, { requireReview: true });
-    assert.equal(heard(asked[0]), allowed || null, app.name);
+    assert.equal(heard(asked[0]), null, app.name);
   }
 });
 

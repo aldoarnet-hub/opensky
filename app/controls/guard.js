@@ -16,7 +16,7 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsNumber } = require("./cost");
+const { cost } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -874,7 +874,6 @@ class Guard {
         kind,
         app,
         words,
-        strict: needsNumber(step, kind),
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");

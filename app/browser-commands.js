@@ -68,7 +68,6 @@ function browserProposal({
     item,
     app: { name: origin },
     kind: cost(step, { item }),
-    strict: true,
     browser: true,
     signal,
     frame,

@@ -6,6 +6,7 @@ const {
   browserProposal,
 } = require("../app/browser-commands");
 const { question } = require("../app/controls/question");
+const { spokenAnswer } = require("../app/controls/answer");
 const { translate } = require("../app/i18n");
 
 test("browser commands keep the older app launcher and unrelated requests intact", () => {
@@ -138,7 +139,7 @@ test("a scoped review names the site and group even for a risky button or menu c
         origin: "https://sample.invalid",
       });
       const result = question(proposal, tr, { number: 47 });
-      assert.equal(result.spoken.strict, true);
+      assert.equal(spokenAnswer("Allow", result.spoken), null);
       assert.ok(result.details.includes("https://sample.invalid"));
       assert.ok(result.details.includes("Flights"));
       assert.ok((result.title + result.details).includes(step.name));
@@ -179,7 +180,7 @@ test("browser questions identify the site, a replacement, and risky controls tha
   for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
     const tr = (s, v) => translate(locale, s, v);
     const words = question(proposal, tr, { number: 47 });
-    assert.equal(words.spoken.strict, true);
+    assert.equal(spokenAnswer("Allow", words.spoken), null);
     assert.ok(words.title.includes("Search"));
     assert.ok(words.details.includes(origin));
     assert.match(words.details, /🍓↵\n\[U\+202E\]test/);
@@ -194,7 +195,7 @@ test("browser questions identify the site, a replacement, and risky controls tha
         y: 500,
       });
       const result = question(q, tr, { number: 47 });
-      assert.equal(result.spoken.strict, true);
+      assert.equal(spokenAnswer("Allow", result.spoken), null);
       assert.ok(result.details.includes(origin));
       assert.ok((result.title + result.details).includes(name));
     }

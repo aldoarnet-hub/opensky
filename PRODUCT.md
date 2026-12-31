@@ -271,7 +271,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
 | **AI-5** | Opensky never switches to another AI by itself. Signing in and picking a ChatGPT model during setup leave the previous connection active until the person presses **Use ChatGPT**. A failed ChatGPT request never turns into API charges. |
-| **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
+| **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Every click and keystroke**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Opensky tests refuse it. When you change ChatGPT models in Settings, Opensky checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Opensky checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server reports an outage or an account limit during the picture check, setup keeps the model available and tests it again before replacing your connection. This applies whether the error code comes in the HTTP status or in the reply itself. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Opensky warns you before you choose it. A refused key or network failure still needs to be resolved first. |
 | **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Opensky warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
 | **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Opensky discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
@@ -736,20 +736,20 @@ On a Mac, the part of Opensky that checks where keys go starts when the bar open
 
 ## Asking first
 
-This is how Opensky earns trust. It doesn’t ask about every click, because people stop reading questions they see all day. It asks when a mistake would cost you something.
+This fork starts with **Every click and keystroke**. The table describes the optional **Only when it matters** mode. The number 47 is an example. Use the number on screen.
 
 | What it’s about to do | Does it ask? | What can you say? |
 | --- | --- | --- |
 | Open, scroll, read, point | No | |
 | Click and type along the way | No | |
-| Send, post or share | Yes | “Allow 47” or “Allow” |
-| Move or rename | Yes | “Allow 47” or “Allow” |
-| Record the screen | Yes | “Allow 47” or “Allow” |
-| Install something or accept terms | Yes | “Allow 47” or “Allow” |
+| Send, post or share | Yes | “Allow 47” |
+| Move or rename | Yes | “Allow 47” |
+| Record the screen | Yes | “Allow 47” |
+| Install something or accept terms | Yes | “Allow 47” |
 | **Pay, order or book** | Yes | “Allow 47”, only with the number |
 | **Delete** | Yes | “Allow 47”, only with the number |
 | **Run a command** | Yes | “Allow 47”, only with the number |
-| **Click something it can’t read** | Yes, unless the AI says it’s harmless | “Allow 47”. “Allow” is enough unless it pays, deletes or runs something |
+| **Click a target the desktop can’t identify** | Yes | “Allow 47” |
 
 The number is on the screen, in the question. Each question has a new one. You never need a keyboard or a mouse to answer.
 
@@ -759,8 +759,8 @@ The number is on the screen, in the question. Each question has a new one. You n
 
 | Choice | What it means |
 | --- | --- |
-| **Only when it matters** | The table above. This is what everyone starts with |
-| **Every click and keystroke** | Asks before nearly everything. Good for anything sensitive |
+| **Only when it matters** | The table above |
+| **Every click and keystroke** | Default. Asks before each model click, text entry and most shortcuts |
 | **Never** | Doesn’t ask. Opensky explains the risk first |
 
 ### Rules
@@ -774,7 +774,7 @@ The number is on the screen, in the question. Each question has a new one. You n
 | **ASK-5** | Every question can be answered by voice while voice is on. “Allow 47” counts only if it’s the whole sentence, has the number of this question and was said after the question appeared. If you pause before the number for up to 3 seconds, both halves count together. It’s always recognized on your computer, in the language of the question, and never sent to an AI. An unclear answer leaves the question open. |
 | **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Quiet means no louder than the room, so a fan doesn’t get in the way. Closing the question discards late answers. |
 | **ASK-5b** | Each question gets a new random number from 22 to 99, without tens. It’s never the one before. Whisper is told what an answer looks like, with 21 and 35 as examples, which are never the number of a question. It’s never told the number itself, because a noise can turn into the words it was told. For the same reason, “Allow” on its own never counts in that reading. Three wrong numbers mean no. |
-| **ASK-6** | Paying, deleting, running a command, a shortcut Opensky doesn’t know and any change in [the separate browser](#separate-browser-window) need the number, a click or the keys. A video playing on your computer could say “Allow”, but it can’t know the number. For everything else, “Allow” is enough, if Whisper hears it without having been told what to expect. When Automatic reads it in two languages, both readings must allow, and a refusal in either one declines the action. If Opensky can’t read a button, the question shows a picture of it. |
+| **ASK-6** | Every numbered approval, including changes in [the separate browser](#separate-browser-window), needs the current number, a click or the approval shortcut. A bare “Allow” cannot approve it. A refusal works without a number. Check the preview when the target is unidentified. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work, also with “please” or said more than once, and so does “stop” in another language. |
 | **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Opensky has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. |
 | **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. The keys that allow an action turn its pages, so this works without a mouse. Holding them down never allows anything. Saying “Scroll down” or “Scroll up” turns them too. |
@@ -997,7 +997,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | --- | --- | --- |
 | **Your AI** | The account or key, the model, the speed with ChatGPT, live conversation | What you chose in setup |
 | **Voice** | On or off, the language, who hears you, listening when the bar opens, starting with “Hey Opensky” | On, automatic, on your computer, listening, without “Hey Opensky” |
-| **Ask before** | [When Opensky asks](#asking-first) | Only when it matters |
+| **Ask before** | [When Opensky asks](#asking-first) | Every click and keystroke |
 | **Access** | [Each permission](#permissions), and one test for all of them | |
 | **Shortcut** | The keys that open Opensky | Ctrl + Space |
 | **Show Opensky in** | Menu bar or tray, Dock or taskbar, or both | Both |

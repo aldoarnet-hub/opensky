@@ -1517,8 +1517,7 @@ test("a model click without coordinates reviews the original physical cursor bef
       desk.at = { x: 600, y: 450 };
     };
     await desk.api.act([{ action }]);
-    const { step, strict } = desk.proposal;
-    assert.equal(strict, false); // The question shows a picture, so “Allow” is enough.
+    const { step } = desk.proposal;
     assert.equal(step.x, 1000 / 2560);
     assert.equal(step.y, 1000 / 1440);
     assert.deepEqual(desk.sent, [{ x: 1, y: 1 }]);

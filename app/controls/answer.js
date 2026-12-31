@@ -18,10 +18,9 @@ const refusals = [
   ...["不", "不要", "不用", "不行", "否", "取消"],
 ];
 
-// “Allow 47” counts only as the whole sentence, and without the number only for
-// a question that isn't strict. Saying no is easier on purpose. “Scroll down” and
-// “Scroll up” turn the pages of a long text.
-function spokenAnswer(text, { yes, no, number, strict }) {
+// A numbered question always needs its own number. Plain “Allow” is only
+// available to prompts without a challenge. A refusal never needs a number.
+function spokenAnswer(text, { yes, no, number }) {
   const said = bare(text);
   if (!said) return null;
   const words = once(bare(spoken(text)));
@@ -32,7 +31,7 @@ function spokenAnswer(text, { yes, no, number, strict }) {
   if (dy) return dy > 0 ? "down" : "up";
   const allowed = numberSaid(said, yes);
   if (allowed === undefined) return null;
-  return allowed === number || (allowed === null && !strict) ? true : null;
+  return allowed === (number ?? null) ? true : null;
 }
 // The number in “Allow 47”, null for “Allow” and undefined for anything else.
 // Whisper writes some languages without the space.
@@ -78,7 +77,7 @@ class Answer {
             hint: words.hint,
           }).catch(() => "");
           if (signal.aborted) return;
-          const result = spokenAnswer(text, { ...words, strict: true });
+          const result = spokenAnswer(text, words);
           if (result !== null) return answer(result);
           const number = numberSaid(bare(text), words.yes);
           // A long pause can cut it in two. The first half is “Allow” then, and

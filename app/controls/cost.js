@@ -489,11 +489,14 @@ function cost(
   const { action } = step;
   if (action === "record") found.push("record");
   if (declared.includes(step.effect)) found.push(step.effect);
-  if (action === "click" || action === "double_click") {
-    const kind = named(item?.name, around);
-    if (kind && (step.effect !== "none" || !content(item))) found.push(kind);
-    // Nothing on this computer or in the request says what this click does.
-    else if (!item && step.effect !== "none") found.push("unknown");
+  if (["click", "double_click", "right_click"].includes(action)) {
+    // A model cannot vouch for a target that the desktop cannot identify.
+    if (!target?.name?.trim()) found.push("unknown");
+    else if (action !== "right_click") {
+      const kind = named(item?.name, around);
+      if (kind && (step.effect !== "none" || !content(item))) found.push(kind);
+      else if (!item && step.effect !== "none") found.push("unknown");
+    }
   }
   if (action === "press") found.push(key(step, app, platform));
   if (action === "type" && /[\r\n]/.test(step.text))
@@ -504,13 +507,4 @@ function cost(
   );
 }
 
-// A video playing on this computer could say “Allow”. For money, deletion,
-// terminal commands and keys nobody knows, the voice has to say the question's
-// number too. A click that nobody can name comes with a picture instead.
-function needsNumber(step, kind) {
-  return (
-    ["pay", "delete", "run"].includes(kind) ||
-    (kind === "unknown" && !step.action.includes("click"))
-  );
-}
-module.exports = { cost, effects, named, needsNumber, terminals };
+module.exports = { cost, effects, named, terminals };
