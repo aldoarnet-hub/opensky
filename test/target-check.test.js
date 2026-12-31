@@ -1535,8 +1535,13 @@ test("a window that came forward can show more around an ordinary click", async 
   places.uncovered = box(760, 380, 80, 160);
   places.button = box(705, 440, 30, 20);
   const other = { window: "editor", frame: places.browser, field: null };
-  const run = async (step, uncover) => {
+  const run = async (step, uncover, known = true) => {
     const desk = desktop({ focus: other });
+    if (known) {
+      const link = { id: "s", role: "link", name: "Search", ...places.button };
+      desk.run = (op) =>
+        op === "snapshot" ? { window: "browser", controls: [link] } : true;
+    }
     await desk.look();
     const before = await desk.guard.before(step, fine);
     desk.focus = { window: "browser", frame: places.browser, field: null };
@@ -1549,6 +1554,9 @@ test("a window that came forward can show more around an ordinary click", async 
   };
   const ordinary = { ...click, effect: "none" };
   assert.equal((await run(ordinary, "uncovered")).error, null);
+  // The model alone cannot narrow the area checked when the target is unknown.
+  const unknown = await run(ordinary, "uncovered", false);
+  assert.match(unknown.error.message, changed);
   // What's right at the pointer has to stay the same. A mistake that would cost
   // something needs everything around it as well.
   for (const [step, uncover] of [

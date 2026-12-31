@@ -4673,7 +4673,9 @@ else
       try {
         const saved = JSON.parse(fs.readFileSync(configPath, "utf8"));
         if (saved && typeof saved === "object")
-          config = waylandOnly ? { language: saved.language } : restoreReview(saved);
+          config = waylandOnly
+            ? { language: saved.language }
+            : restoreReview(saved);
       } catch {
         console.warn("Could not read preferences. Using defaults.");
       }

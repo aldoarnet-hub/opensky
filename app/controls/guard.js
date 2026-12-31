@@ -960,6 +960,11 @@ class Guard {
       const same =
         this.patchMatches(frame, now, step, area) ||
         (await this.lively(before, step, now, area));
+      // If a preview is closing, the same app must still be in front.
+      // Without a control or an app ID, a changed picture needs a fresh review.
+      if (allowed && click && !item) {
+        if (app?.id ? this.front()?.id !== app.id : !same) stale();
+      }
       if (same) break;
       if (same === null) looks = 1;
       // A shared pointer can be in that picture, right beside the button, with

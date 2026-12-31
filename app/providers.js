@@ -221,8 +221,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
         ? prefs.autoListen
         : config.autoListen,
   };
-  if (connectionChanged && next.reviewMode === "never")
-    next.reviewMode = "all";
+  if (connectionChanged && next.reviewMode === "never") next.reviewMode = "all";
   if (id === "custom") {
     next.customBaseUrl = customRoot;
     if (config.customBaseUrl !== next.customBaseUrl) {

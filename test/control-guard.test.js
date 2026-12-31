@@ -348,6 +348,24 @@ test("a model cannot dismiss review of an unidentified click", async () => {
     assert.deepEqual(events, ["ask"]);
   }
 });
+test("a closing preview cannot authorize a click in a different app", async () => {
+  const { guard, events } = setup({
+    snapshot: () => view(),
+    screen: ["closing", "before"],
+    reviewMode: () => "matters",
+  });
+  let app = "editor";
+  guard.front = () => ({ id: app });
+  guard.delay = async (ms) => {
+    if (ms === 100) app = "mail";
+  };
+  await guard.observe("before");
+  await assert.rejects(
+    guard.before({ ...click, effect: "none" }, noop),
+    /target changed/,
+  );
+  assert.deepEqual(events, ["ask"]);
+});
 test("action approval level is saved and never loosens by itself", () => {
   const prefs = { provider: "chatgpt", model: "vision", preferences: "" };
   assert.equal(saveConfig({}, prefs, {}, {}).reviewMode, "all");
@@ -356,7 +374,10 @@ test("action approval level is saved and never loosens by itself", () => {
   assert.equal(reviewLevel({ reviewMode: "invalid" }), "all");
   assert.equal(reviewLevel({ reviewMode: "all" }), "all");
   assert.equal(reviewLevel({ reviewMode: "never" }), "never");
-  assert.equal(saveConfig({ onboarded: true }, prefs, {}, {}).reviewMode, "all");
+  assert.equal(
+    saveConfig({ onboarded: true }, prefs, {}, {}).reviewMode,
+    "all",
+  );
   for (const mode of reviewModes)
     assert.equal(
       saveConfig({}, { ...prefs, reviewMode: mode }, {}, {}).reviewMode,
@@ -700,7 +721,7 @@ test("only the app can clear a checkbox that stayed as it was", async () => {
 });
 
 // Only the Windows desktop can give both input counters and the foreground
-// window synchronously. Use the default review level, as for a typed request.
+// window synchronously. Exercise the selective review mode here.
 async function painted(options = {}) {
   const desk = setup({
     reviewMode: () => "matters",

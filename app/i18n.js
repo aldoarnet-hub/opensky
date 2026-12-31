@@ -698,18 +698,14 @@ const korean = {
     "요청과 함께 {service}(으)로 전송됩니다. 비밀번호는 입력하지 마세요.",
   Save: "저장",
   "Check every day": "매일 확인",
-  "Opensky keeps itself up to date": "Opensky가 스스로 최신 상태를 유지합니다",
   "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
     "하루에 한 번 GitHub에서 새 버전을 받아 종료할 때 설치합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
   "This copy can’t update itself. Download the new one.":
     "이 앱은 스스로 업데이트할 수 없습니다. 새 버전을 다운로드하세요.",
   "Update automatically": "자동으로 업데이트",
   "Restart to update": "다시 시작하여 업데이트",
-  "Opensky checks for updates": "Opensky가 업데이트를 확인합니다",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
-  "Keep on": "계속 켜 두기",
-  "Turn off": "끄기",
   "Check now": "지금 확인",
   "switching keyboards": "키보드 전환",
   "Hold Control, Option or Command and press another key with it.":
@@ -1755,18 +1751,14 @@ const simplifiedChinese = {
     "会随你的请求发送给 {service}。请勿填写密码。",
   Save: "保存",
   "Check every day": "每天检查",
-  "Opensky keeps itself up to date": "Opensky 会自动保持最新",
   "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
     "每天从 GitHub 获取一次新版本，并在你退出时安装。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
   "This copy can’t update itself. Download the new one.":
     "这个副本无法自行更新。请下载新版本。",
   "Update automatically": "自动更新",
   "Restart to update": "重新启动以更新",
-  "Opensky checks for updates": "Opensky 会检查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 询问一次是否有新版本。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
-  "Keep on": "保持开启",
-  "Turn off": "关闭",
   "Check now": "立即检查",
   "switching keyboards": "切换输入法",
   "Hold Control, Option or Command and press another key with it.":
@@ -2829,18 +2821,14 @@ const traditionalChinese = {
     "會隨你的請求傳送給 {service}。請勿在此輸入密碼。",
   Save: "儲存",
   "Check every day": "每天檢查",
-  "Opensky keeps itself up to date": "Opensky 會自動保持最新",
   "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
     "每天從 GitHub 取得一次新版本，並在你結束 Opensky 時安裝。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
   "This copy can’t update itself. Download the new one.":
     "這個副本無法自行更新。請下載新版本。",
   "Update automatically": "自動更新",
   "Restart to update": "重新啟動以更新",
-  "Opensky checks for updates": "Opensky 會檢查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
-  "Keep on": "保持開啟",
-  "Turn off": "關閉",
   "Check now": "立即檢查",
   "switching keyboards": "切換輸入法",
   "Hold Control, Option or Command and press another key with it.":

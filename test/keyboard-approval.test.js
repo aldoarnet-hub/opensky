@@ -1793,7 +1793,7 @@ test("Enter in a Mac program without an ID is asked about, since it could be a t
     ["com.apple.TextEdit", []],
   ]) {
     const desk = desktop("darwin");
-    desk.config.reviewMode = "sensitive";
+    desk.config.reviewMode = "matters";
     desk.app = { id, name: "Editor", pid: 7 };
     await desk.act([{ ...press, effect: "none" }]);
     assert.deepEqual(desk.approvals, asked);
