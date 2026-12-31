@@ -212,7 +212,7 @@
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "tesseract-wasm": "0.11.0",
-    "ws": "^8.23.2"
+    "ws": "^8.23.4"
   },
   "license": "MIT",
   "repository": {
@@ -229,7 +229,8 @@
   "overrides": {
     "@electron/asar": "$@electron/asar",
     "tar": "8.2.2",
-    "minimatch@>=7": "11.0.25",
+    "glob@>=10.4": "15.0.14",
+    "minimatch@>=7": "11.0.26",
     "semver@7": "7.8.6",
     "plist": "5.0.1"
   }
