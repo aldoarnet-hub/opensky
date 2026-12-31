@@ -1009,7 +1009,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **More → Slower mouse** | Moves slowly, so you can follow along | Off |
 | **More → Share button names** | Helps your AI find things. Names can include private text. Not shown for Gemini Live from Google AI Studio, which [never gets them](#seeing-the-screen) | Off |
 | **More → Pause when I move the mouse** | How much movement counts, during a click and before it. Linux only | Easily |
-| **More → Updates** | Automatic updates, and **Check now** | On |
+| **More → Updates** | Automatic updates, and **Check now** | Off |
 | **More → Set up again** | Opens setup | |
 
 If you close Settings while Opensky checks a choice in **More models**, the command bar stays visible when the check finishes. If you move to another page, you stay there with any edits you’ve made.
@@ -1156,13 +1156,13 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 
 ## Updates
 
-Opensky keeps itself up to date. Once a day it asks GitHub whether there’s a new version, downloads it in the background and installs it when you quit.
+Daily updates require opt-in for this fork. The updater checks its GitHub releases and leaves upstream downloads out of the update feed.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **UPD-1** | Before the very first check, Opensky tells you that it will contact GitHub, and lets you turn it off. |
+| **UPD-1** | The first notice offers daily checks. Only choosing to turn them on enables them. |
 | **UPD-2** | It never restarts by itself. |
 | **UPD-3** | An update is checked before it’s installed. On a Mac and on Windows, it must also be signed by the same publisher. |
 | **UPD-4** | The check contains nothing about you, your settings or what you do. GitHub sees your IP address, as any website does. |

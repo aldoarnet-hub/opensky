@@ -733,6 +733,11 @@ test("a bare Azure address is tested on the route it will use", async () => {
 });
 
 test("one setting changes at a time and unknown values are refused", () => {
+  const upstream = { automaticUpdates: true };
+  assert.deepEqual(setOption(upstream, "automaticUpdates", false), {
+    automaticUpdates: true,
+    forkAutomaticUpdates: false,
+  });
   const config = { reviewMode: "all", secret: "kept" };
   assert.deepEqual(setOption(config, "reviewMode", "matters"), {
     reviewMode: "matters",

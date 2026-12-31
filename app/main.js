@@ -969,24 +969,24 @@ function tellNews() {
   if (waylandOnly || !config.onboarded || setup?.active) return;
   // They’ve read enough when setup closes. It waits for the next time.
   if (quietOpen) return void (quietOpen = false);
-  if (updates.shouldTell(config.automaticUpdates))
+  if (updates.shouldTell(config.forkAutomaticUpdates))
     return ui("offer", {
       ...(updates.installs()
         ? {
-            title: tr("Opensky keeps itself up to date"),
+            title: tr("Update automatically"),
             text: tr(
               "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
             ),
           }
         : {
-            title: tr("Opensky checks for updates"),
+            title: tr("Check every day"),
             text: tr(
               "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
             ),
           }),
-      seen: "daily:on",
-      left: { label: tr("Turn off"), act: "daily:off" },
-      right: { label: tr("Keep on"), act: "dismiss" },
+      seen: "daily:seen",
+      left: { label: tr("Not now"), act: "dismiss" },
+      right: { label: tr("Turn on"), act: "daily:on" },
     });
   const update = updates.offer;
   if (!update) return;
@@ -1064,7 +1064,7 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: config.automaticUpdates !== false,
+    automaticUpdates: config.forkAutomaticUpdates === true,
     updatesItself: updates.installs(),
     updateProgress,
     provider: connection,
@@ -4398,14 +4398,13 @@ ipcMain.on("next", (event, act, updateRequest) => {
     return answer?.(act === "update");
   }
   if (waylandOnly) return;
-  if (act === "daily:on") {
-    // The message is on screen, so checks can start. Seeing an old one must
-    // not undo a choice made in Settings since.
-    if (typeof config.automaticUpdates !== "boolean")
-      change("automaticUpdates", true);
+  if (act === "daily:seen") {
+    // Seeing the notice cannot authorize downloads or undo an explicit choice.
+    if (typeof config.forkAutomaticUpdates !== "boolean")
+      change("automaticUpdates", false);
     return;
   }
-  if (act === "daily:off") return void change("automaticUpdates", false);
+  if (act === "daily:on") return void change("automaticUpdates", true);
   if (act === "update:later") return updates.later();
   if (act === "update:page") return updates.page();
   if (act === "update:restart") return updates.restart();
@@ -4810,7 +4809,7 @@ else
       powerMonitor.on(event, () => goAway(false));
     // A computer that wakes up is usually still locked.
     powerMonitor.on("resume", () => goAway(screenLocked()));
-    if (!waylandOnly) updates.schedule(config.automaticUpdates);
+    if (!waylandOnly) updates.schedule(config.forkAutomaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", (_, visible) => {

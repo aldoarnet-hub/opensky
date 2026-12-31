@@ -1,5 +1,5 @@
 > **Security fork · source only**
-> This fork changes dependency versions and desktop approvals. The original downloads and screenshots below refer to the upstream project. **No upstream installer contains these fork changes.** The modified app has not been built or run as part of this review. See [approval settings](SECURITY.md#when-opensky-asks-first).
+> This fork changes dependency versions and desktop approvals. The original downloads and screenshots below refer to the upstream project. **The upstream v0.9.22 downloads predate these changes.** The modified app has not been built or run as part of this review. See [approval settings](SECURITY.md#when-opensky-asks-first).
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
@@ -56,9 +56,7 @@
 
 ### Updates
 
-Opensky keeps itself up to date. Once a day, it gets new versions from GitHub in the background, about 190 MB each and about 320 MB on a Mac, and installs them when you quit. If you’d rather not wait, press **Restart** when the bar says an update is ready. It never restarts by itself. Before the first check, a message tells you about this and lets you turn it off. You can change it under **Settings → More → Updates**, or choose **Check for updates** there or in the menu bar or tray.
-
-On 0.9.0 or earlier, choose **Check for updates** once to get this. If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once.
+Automatic update checks are off by default in this fork. **Settings → More → Updates** can enable daily checks or request one manually. The feed is [this fork’s releases](https://github.com/aldoarnet-hub/opensky/releases). Downloads linked by the upstream project contain upstream code. This fork has no reviewed installer.
 
 Keep the AppImage in a folder you can write to. The Windows ZIP, the Linux archive and an app that runs from the disk image can’t replace themselves, so Opensky shows you a link to the new version.
 

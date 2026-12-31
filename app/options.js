@@ -26,6 +26,9 @@ const options = {
 function setOption(config, name, value) {
   if (!Object.hasOwn(options, name) || !options[name](value))
     throw Error("That setting couldn’t be changed.");
+  // Consent to updates from upstream does not apply to a different source.
+  if (name === "automaticUpdates")
+    return { ...config, forkAutomaticUpdates: value };
   const next = { ...config, [name]: value };
   // This is their own choice now, so an update leaves it alone.
   if (name === "reviewMode") next.asksLess = true;

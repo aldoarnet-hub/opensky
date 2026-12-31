@@ -971,7 +971,7 @@ app
       check(
         `$("sheet").dataset.kind === "notice" && $("sheet").innerText.includes(${JSON.stringify(text)})`,
       );
-    // Opensky says that it updates itself before it asks GitHub anything. The
+    // Daily update checks require a choice before contacting GitHub. The
     // message never covers Settings or what someone is typing.
     {
       const shown = `!$("sheet").hidden && $("sheet").dataset.kind === "offer"`;
@@ -992,28 +992,32 @@ app
         updates = this;
         return schedule.call(this, choice);
       };
-      assert.equal(saved().automaticUpdates, undefined);
+      assert.equal(saved().forkAutomaticUpdates, undefined);
       await run('closeSheet();show("idle");openSettings()');
       await reopen();
       assert(!(await run(shown)), "The message covered Settings");
       await run('closeSettings();input.value="half a request"');
       await reopen();
       assert(!(await run(shown)), "The message covered typing");
-      assert.equal(saved().automaticUpdates, undefined);
+      assert.equal(saved().forkAutomaticUpdates, undefined);
       await run('input.value="";refresh()');
       await reopen();
       await check(shown);
       assert.match(await run('$("sheet").innerText'), /GitHub/);
-      await check("prefs.automaticUpdates === true");
-      assert.equal(saved().automaticUpdates, true);
+      await check("prefs.automaticUpdates === false");
+      await wait(100);
+      assert.equal(saved().forkAutomaticUpdates, false);
       await run('$("sheet").querySelector(".pri").click()');
+      await check("prefs.automaticUpdates === true");
+      assert.equal(saved().forkAutomaticUpdates, true);
       await reopen();
       assert(!(await run(shown)), "The message came back");
       // A message that shows up late can't undo a choice made since.
-      await run('set("automaticUpdates", false)');
-      await run('sky.send("next", "daily:on")');
+      await run('sky.send("next", "daily:seen")');
       await wait(100);
-      assert.equal(saved().automaticUpdates, false);
+      assert.equal(saved().forkAutomaticUpdates, true);
+      await run('set("automaticUpdates", false)');
+      await check("prefs.automaticUpdates === false");
       // A waiting update shows in an idle bar. Only Restart installs it.
       const pressed = [];
       updates.restart = () => pressed.push("restart");
